@@ -3,195 +3,557 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HexForge Security</title>
+  <meta name="description" content="HexForge Security Lite es una herramienta open source para análisis defensivo de seguridad web, mapeo de superficie, revisión de configuración y reportes claros." />
+  <meta name="theme-color" content="#06111f" />
+  <meta property="og:title" content="HexForge Security" />
+  <meta property="og:description" content="Open-source defensive security automation: scan, map, validate and report with clear evidence." />
+  <meta property="og:image" content="hexforge-logo.png" />
+  <title>HexForge Security | Open-source defensive security scanner</title>
 
   <style>
-    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg: #05080f;
+      --panel: rgba(10, 22, 38, .78);
+      --panel-2: rgba(255, 255, 255, .055);
+      --border: rgba(96, 239, 213, .22);
+      --text: #f0fbff;
+      --muted: #a9bac7;
+      --cyan: #61e6ff;
+      --green: #72ffbe;
+      --violet: #a78bfa;
+      --warn: #ffcd8a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
     body {
-      font-family: Arial, sans-serif;
-      background: radial-gradient(circle at top, #0d1a2a, #020406 70%);
-      color: #e8faff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(97, 230, 255, .18), transparent 30rem),
+        radial-gradient(circle at 84% 4%, rgba(167, 139, 250, .18), transparent 26rem),
+        linear-gradient(180deg, #05070d 0%, #081421 48%, #04070c 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 76%);
+      opacity: .35;
     }
 
     header {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      padding:20px 8%;
-      border-bottom:1px solid rgba(0,255,200,.2);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 8%;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(5, 9, 16, .78);
+      backdrop-filter: blur(18px);
     }
 
-    .logo {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      font-weight:bold;
-      font-size:20px;
-      color:#00ffcc;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      min-width: max-content;
     }
 
-    .logo img {
-      width:40px;
-      height:40px;
-      border-radius:10px;
+    .brand img {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      filter: drop-shadow(0 0 18px rgba(97, 230, 255, .45));
+    }
+
+    .brand strong { display: block; font-size: 1.05rem; letter-spacing: -.02em; }
+    .brand small { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     nav a {
-      margin-left:20px;
-      color:#b9d8df;
-      text-decoration:none;
+      color: #c7d7df;
+      text-decoration: none;
+      font-size: .95rem;
     }
 
+    nav a:hover { color: var(--green); }
+
+    .nav-pill {
+      border: 1px solid rgba(114, 255, 190, .35);
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: var(--green);
+      background: rgba(114,255,190,.06);
+    }
+
+    main { position: relative; z-index: 1; }
+
     .hero {
-      padding:80px 8%;
-      display:grid;
-      grid-template-columns:1.2fr 1fr;
-      gap:40px;
-      align-items:center;
+      padding: clamp(56px, 8vw, 98px) 8% 48px;
+      display: grid;
+      grid-template-columns: 1.12fr .88fr;
+      gap: clamp(28px, 5vw, 56px);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green);
+      font-weight: 800;
+      font-size: .78rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 20px rgba(114,255,190,.8);
     }
 
     h1 {
-      font-size:48px;
-      margin-bottom:20px;
+      max-width: 900px;
+      font-size: clamp(2.65rem, 7vw, 6.25rem);
+      line-height: .91;
+      letter-spacing: -.065em;
+      margin-bottom: 24px;
     }
 
-    h1 span { color:#00ffcc; }
+    h1 span {
+      color: transparent;
+      background: linear-gradient(90deg, var(--green), var(--cyan), var(--violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .lead {
+      max-width: 760px;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2vw, 1.28rem);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
 
     .btn {
-      display:inline-block;
-      padding:14px 22px;
-      border-radius:10px;
-      background:#00ffcc;
-      color:#00110d;
-      font-weight:bold;
-      text-decoration:none;
-      margin-right:10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 13px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 800;
+      border: 1px solid transparent;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
     }
 
-    .btn.secondary {
-      background:transparent;
-      border:1px solid #00ffcc;
-      color:#00ffcc;
+    .btn:hover { transform: translateY(-2px); }
+    .btn.primary { color: #02120f; background: linear-gradient(90deg, var(--green), var(--cyan)); box-shadow: 0 18px 60px rgba(97,230,255,.16); }
+    .btn.secondary { color: var(--cyan); border-color: rgba(97,230,255,.4); background: rgba(97,230,255,.06); }
+    .btn.ghost { color: var(--text); border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.05); }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .hero-tags span {
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.045);
+      border-radius: 999px;
+      padding: 8px 11px;
     }
 
     .panel {
-      background:rgba(0,0,0,.5);
-      padding:20px;
-      border-radius:15px;
-      border:1px solid rgba(0,255,200,.2);
+      position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.035));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 30px 120px rgba(0,0,0,.35);
+      overflow: hidden;
     }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background: radial-gradient(circle at top left, rgba(97,230,255,.22), transparent 38%);
+      pointer-events: none;
+    }
+
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: .82rem;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff6b6b; }
+    .dot:nth-child(2) { background: #ffd166; }
+    .dot:nth-child(3) { background: #72ffbe; margin-right: 8px; }
+
+    pre {
+      position: relative;
+      z-index: 1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #d9faff;
+      font-size: .92rem;
+      line-height: 1.65;
+    }
+
+    .metrics {
+      width: min(1180px, calc(100% - 16%));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .metric, .card, .roadmap-card, .cta {
+      border: 1px solid rgba(255,255,255,.11);
+      background: var(--panel-2);
+      border-radius: 24px;
+      padding: 20px;
+    }
+
+    .metric b {
+      display: block;
+      color: var(--green);
+      font-size: 1.65rem;
+      margin-bottom: 4px;
+    }
+
+    .metric span { color: var(--muted); }
 
     section {
-      padding:70px 8%;
+      padding: 74px 8%;
     }
 
-    .features {
-      display:grid;
-      grid-template-columns:repeat(3,1fr);
-      gap:20px;
+    .section-head {
+      max-width: 820px;
+      margin-bottom: 28px;
     }
 
-    .card {
-      background:rgba(255,255,255,.05);
-      padding:20px;
-      border-radius:12px;
+    h2 {
+      font-size: clamp(2rem, 4vw, 3.3rem);
+      letter-spacing: -.045em;
+      line-height: 1.02;
+      margin-bottom: 14px;
     }
+
+    .section-head p, .card p, .roadmap-card p, .cta p {
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card h3, .roadmap-card h3 { margin-bottom: 10px; color: var(--text); }
+    .icon { display: inline-flex; margin-bottom: 14px; font-size: 1.7rem; }
+
+    .split {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .timeline div {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.11);
+      background: rgba(255,255,255,.045);
+      border-radius: 18px;
+    }
+
+    .timeline b { color: var(--cyan); }
+    .timeline span { color: var(--muted); }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .roadmap-card strong {
+      color: var(--cyan);
+      display: block;
+      margin-bottom: 9px;
+      font-size: 1.15rem;
+    }
+
+    .safe-list {
+      display: grid;
+      gap: 10px;
+      list-style: none;
+      color: var(--muted);
+    }
+
+    .safe-list li {
+      padding-left: 28px;
+      position: relative;
+      line-height: 1.55;
+    }
+
+    .safe-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .cta {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 20px;
+      align-items: center;
+      background: radial-gradient(circle at 10% 0%, rgba(97,230,255,.18), transparent 18rem), rgba(255,255,255,.055);
+      border-color: var(--border);
+    }
+
+    .cta .actions { justify-content: flex-end; }
 
     footer {
-      text-align:center;
-      padding:30px;
-      border-top:1px solid rgba(255,255,255,.1);
-      color:#8fa5aa;
+      text-align: center;
+      padding: 34px 8%;
+      border-top: 1px solid rgba(255,255,255,.1);
+      color: #8fa5aa;
     }
 
-    @media(max-width:900px){
-      .hero, .features {
-        grid-template-columns:1fr;
-      }
+    footer a { color: var(--cyan); text-decoration: none; }
+
+    @media(max-width: 920px){
+      header { align-items: flex-start; flex-direction: column; }
+      nav { justify-content: flex-start; }
+      .hero, .split, .cta { grid-template-columns: 1fr; }
+      .metrics, .grid-3, .roadmap { grid-template-columns: 1fr; width: min(100% - 2rem, 1180px); }
+      section { padding: 58px 6%; }
+      .hero { padding-left: 6%; padding-right: 6%; }
+      .cta .actions { justify-content: flex-start; }
     }
   </style>
 </head>
-
 <body>
-
-<header>
-  <div class="hexforge-logo">
-    
-    <img src="hexforge-logo.png" />
-    HexForge Security
-  </div>
-
-  <nav>
-    <a href="#features">Features</a>
-    <a href="#start">Usar</a>
-  </nav>
-</header>
-
-<section class="hero">
-  <div>
-    <h1>Escaneo web real para <span>seguridad moderna</span></h1>
-
-    <p>
-      HexForge Security es una herramienta open source diseñada para análisis
-      de seguridad web real, enfocada en resultados claros y útiles.
-    </p>
-
-    <!-- 🔥 BOTÓN PRINCIPAL -->
-    <a class="btn" href="https://TU-APP.onrender.com" target="_blank">
-      🚀 Usar HexForge ahora
+  <header>
+    <a class="brand" href="#top" aria-label="HexForge Security">
+      <img src="hexforge-logo.png" alt="HexForge Security logo" />
+      <span>
+        <strong>HexForge Security</strong>
+        <small>Lite · Community Edition</small>
+      </span>
     </a>
 
-    <a class="btn secondary" href="https://github.com" target="_blank">
-      Código abierto
-    </a>
-  </div>
+    <nav aria-label="Main navigation">
+      <a href="#features">Características</a>
+      <a href="#workflow">Flujo</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="https://github.com/BP202302/hexforge-security-lite" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="nav-pill" href="https://hexforge-security-lite.onrender.com" target="_blank" rel="noopener noreferrer">Live demo</a>
+    </nav>
+  </header>
 
-  <div class="panel">
-    <p>> Ejemplo de análisis real:</p>
-    <br>
-    <p style="color:#ffb347;">⚠ Missing Content-Security-Policy</p>
-    <p style="color:#ffb347;">⚠ Missing X-Frame-Options</p>
-    <p style="color:#ffb347;">⚠ Insecure HTTP links detected</p>
-    <p style="color:#00ffcc;">✔ TLS válido</p>
-  </div>
-</section>
+  <main id="top">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Open-source defensive security automation</span>
+        <h1>Mapea tu superficie web. <span>Valida evidencia.</span> Lanza más seguro.</h1>
+        <p class="lead">
+          HexForge Security Lite es una herramienta open source para análisis defensivo de seguridad web. Ayuda a revisar configuraciones, headers, cookies, TLS, CORS, formularios, rutas visibles y señales del cliente con evidencia clara y sin automatización de explotación.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="https://hexforge-security-lite.onrender.com" target="_blank" rel="noopener noreferrer">Abrir demo</a>
+          <a class="btn secondary" href="https://github.com/BP202302/hexforge-security-lite" target="_blank" rel="noopener noreferrer">Ver código</a>
+          <a class="btn ghost" href="https://github.com/BP202302/hexforge-security-lite#readme" target="_blank" rel="noopener noreferrer">Leer README</a>
+        </div>
+        <div class="hero-tags">
+          <span>Lite gratis</span>
+          <span>Defensivo y read-only</span>
+          <span>Para estudiantes, builders y equipos pequeños</span>
+        </div>
+      </div>
 
-<section id="features">
-  <h2>Características</h2>
-  <br>
+      <div class="panel" aria-label="Scan preview">
+        <div class="terminal-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span>hexforge-lite.json</div>
+<pre>{
+  "edition": "Lite Community",
+  "mode": "defensive",
+  "scope": "authorized targets only",
+  "checks": ["headers", "tls", "cookies", "cors", "forms", "routes", "client_surface"],
+  "output": ["evidence", "severity", "confidence", "recommendations"],
+  "roadmap": ["Pro automation", "Specter enterprise"]
+}</pre>
+      </div>
+    </section>
 
-  <div class="features">
-    <div class="card">
-      <h3>Resultados reales</h3>
-      <p>Basado en análisis HTTP real, no simulaciones.</p>
+    <div class="metrics" aria-label="Project metrics">
+      <div class="metric"><b>20+</b><span>módulos enfocados</span></div>
+      <div class="metric"><b>0</b><span>acciones de explotación en Lite</span></div>
+      <div class="metric"><b>7</b><span>idiomas de interfaz</span></div>
+      <div class="metric"><b>MIT</b><span>licencia open source</span></div>
     </div>
 
-    <div class="card">
-      <h3>Open Source</h3>
-      <p>Libre para usar, modificar y mejorar.</p>
-    </div>
+    <section id="features">
+      <div class="section-head">
+        <span class="eyebrow">Qué analiza</span>
+        <h2>Diseñado para señal, no ruido.</h2>
+        <p>Lite se enfoca en hallazgos conservadores y útiles para revisión manual autorizada. No intenta convertirse en framework de explotación.</p>
+      </div>
 
-    <div class="card">
-      <h3>Escaneo rápido</h3>
-      <p>Analiza headers, cookies y seguridad básica en segundos.</p>
-    </div>
-  </div>
-</section>
+      <div class="grid-3">
+        <article class="card">
+          <span class="icon">🛡️</span>
+          <h3>Headers y navegador</h3>
+          <p>Revisa CSP, HSTS, Referrer-Policy, Permissions-Policy, X-Content-Type-Options, protección de iframes y configuración básica.</p>
+        </article>
+        <article class="card">
+          <span class="icon">🧭</span>
+          <h3>Mapa de superficie</h3>
+          <p>Detecta rutas visibles, formularios, parámetros, paths tipo API y señales del cliente en un flujo read-only.</p>
+        </article>
+        <article class="card">
+          <span class="icon">📌</span>
+          <h3>Evidencia clara</h3>
+          <p>Cada hallazgo busca mostrar ubicación, evidencia, severidad, confianza y recomendación para decidir el siguiente paso.</p>
+        </article>
+      </div>
+    </section>
 
-<section id="start">
-  <h2>Empieza ahora</h2>
-  <br>
+    <section id="workflow" class="split">
+      <div class="section-head">
+        <span class="eyebrow">Flujo Lite</span>
+        <h2>Scan → Map → Validate → Decide.</h2>
+        <p>HexForge Lite normaliza la URL, consulta de forma segura, mapea superficie visible, deduplica resultados y entrega una vista más clara para análisis defensivo.</p>
+      </div>
+      <div class="timeline">
+        <div><b>01</b><span>Ingresas un objetivo propio, lab o autorizado.</span></div>
+        <div><b>02</b><span>Lite ejecuta revisiones pasivas y read-only.</span></div>
+        <div><b>03</b><span>Se mapean rutas, forms, headers, cookies y TLS.</span></div>
+        <div><b>04</b><span>Los hallazgos se validan y agrupan para reducir ruido.</span></div>
+        <div><b>05</b><span>Revisas evidencia, severidad y recomendaciones.</span></div>
+      </div>
+    </section>
 
-  <a class="btn" href="https://TU-APP.onrender.com" target="_blank">
-    🚀 Abrir aplicación
-  </a>
-</section>
+    <section id="roadmap">
+      <div class="section-head">
+        <span class="eyebrow">Roadmap de producto</span>
+        <h2>Lite sigue gratis. Pro y Specter harán crecer la plataforma.</h2>
+        <p>HexForge se está construyendo como una línea real de producto: Lite para comunidad open source, Pro para usuarios avanzados y Specter para flujos premium/empresariales.</p>
+      </div>
 
-<footer>
-  © 2026 HexForge Security  
-  Uso comercial no permitido sin autorización.
-</footer>
+      <div class="roadmap">
+        <article class="roadmap-card">
+          <strong>Lite</strong>
+          <h3>Community Edition</h3>
+          <p>Scanner defensivo open source, checks pasivos, mapa de endpoints, evidencia, recomendaciones y demo pública.</p>
+        </article>
+        <article class="roadmap-card">
+          <strong>Pro</strong>
+          <h3>Automation Tier</h3>
+          <p>Planeado para reportes más ricos, integraciones, análisis asistido por IA y productividad para builders.</p>
+        </article>
+        <article class="roadmap-card">
+          <strong>Specter</strong>
+          <h3>Premium / Enterprise</h3>
+          <p>Dirección premium para orquestación avanzada, uso en equipo, reporting profundo y automatización controlada.</p>
+        </article>
+      </div>
+    </section>
 
+    <section>
+      <div class="grid-3">
+        <article class="card">
+          <span class="eyebrow">Límites Lite</span>
+          <h2>Más seguro por diseño.</h2>
+        </article>
+        <article class="card">
+          <ul class="safe-list">
+            <li>Revisiones HTTP/TLS pasivas.</li>
+            <li>Crawler read-only con límites pequeños.</li>
+            <li>Descubrimiento de parámetros y formularios sin envío.</li>
+            <li>Sin fuerza bruta ni payloads de explotación automatizados.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Uso responsable</h3>
+          <p>Usa HexForge solo en objetivos propios, laboratorios, entornos internos o sistemas donde tengas autorización explícita.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="cta">
+        <div>
+          <span class="eyebrow">Empieza ahora</span>
+          <h2>Prueba la demo o revisa el código fuente.</h2>
+          <p>La edición Lite es pública, gratuita y abierta para que la comunidad pueda probar, aprender y contribuir.</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="https://hexforge-security-lite.onrender.com" target="_blank" rel="noopener noreferrer">Abrir demo</a>
+          <a class="btn ghost" href="https://github.com/BP202302/hexforge-security-lite" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 HexForge Security · Open-source community edition · <a href="https://github.com/BP202302/hexforge-security-lite" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </footer>
 </body>
 </html>
