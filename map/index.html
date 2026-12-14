@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HexForge Map · See your app the way an attacker does</title>
+  <meta name="description" content="One command turns your repo into an interactive security map: entry points, auth, data stores, secrets and third parties. Your coding agent draws the attack paths. Open source, MIT, zero dependencies." />
+  <meta name="theme-color" content="#05080f" />
+  <meta property="og:title" content="HexForge Map: see your app the way an attacker does" />
+  <meta property="og:description" content="One command turns your repo into an interactive security map. Your coding agent draws the attack paths." />
+  <meta property="og:image" content="https://hexforgeai.dev/map/og.png" />
+  <meta property="og:url" content="https://hexforgeai.dev/map/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="../hexforge-logo.png" />
+  <style>
+    :root {
+      --bg: #05080f; --panel: rgba(10, 22, 38, .78); --border: rgba(96, 239, 213, .22);
+      --text: #f0fbff; --muted: #a9bac7; --cyan: #61e6ff; --green: #72ffbe; --violet: #a78bfa; --warn: #ffcd8a; --red: #ff4d6d;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--text); line-height: 1.6; min-height: 100vh; overflow-x: hidden;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(97, 230, 255, .16), transparent 30rem),
+        radial-gradient(circle at 84% 4%, rgba(167, 139, 250, .16), transparent 26rem),
+        linear-gradient(180deg, #05070d 0%, #081421 48%, #04070c 100%);
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .35;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 42px 42px; mask-image: linear-gradient(to bottom, black, transparent 76%);
+    }
+    a { color: var(--cyan); }
+    header {
+      position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+      padding: 16px 6%; border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(5, 9, 16, .8); backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+    .brand img { width: 40px; height: 40px; border-radius: 12px; filter: drop-shadow(0 0 18px rgba(97, 230, 255, .45)); }
+    .brand strong { display: block; font-size: 1rem; }
+    .brand small { display: block; color: var(--muted); font-size: .76rem; }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+    nav a { color: var(--muted); text-decoration: none; font-size: .92rem; }
+    nav a:hover { color: var(--text); }
+    .pill { color: #04111c !important; background: linear-gradient(135deg, var(--cyan), var(--green)); padding: 7px 14px; border-radius: 999px; font-weight: 800; }
+    main { position: relative; width: min(1180px, 90%); margin: 0 auto; }
+    .hero { padding: 72px 0 36px; text-align: center; }
+    .eyebrow { display: inline-block; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--green); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; background: rgba(114,255,190,.06); }
+    h1 { font-size: clamp(2.3rem, 6vw, 4.6rem); line-height: 1.04; letter-spacing: -.04em; margin: 22px auto 18px; max-width: 16ch; }
+    h1 span { background: linear-gradient(135deg, var(--cyan), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lede { color: var(--muted); font-size: clamp(1.02rem, 2vw, 1.22rem); max-width: 62ch; margin: 0 auto; }
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+    .btn { text-decoration: none; padding: 12px 20px; border-radius: 14px; font-weight: 800; font-size: .95rem; border: 1px solid transparent; }
+    .btn.primary { color: #04111c; background: linear-gradient(135deg, var(--cyan), var(--green)); box-shadow: 0 10px 40px -12px rgba(97,230,255,.6); }
+    .btn.ghost { color: var(--text); border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.04); }
+    pre { text-align: left; overflow-x: auto; background: rgba(3, 9, 17, .9); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 16px 18px; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d9f6ff; }
+    pre .c { color: #6f8798; }
+    .install { max-width: 760px; margin: 30px auto 0; }
+    .gif { display: block; width: 100%; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 30px 90px -30px rgba(97,230,255,.35); margin: 18px 0 0; }
+    section { padding: 56px 0; }
+    h2 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); letter-spacing: -.03em; line-height: 1.12; margin-bottom: 12px; }
+    .sub { color: var(--muted); max-width: 64ch; margin-bottom: 26px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 20px; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: .94rem; }
+    .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; font-weight: 900; color: #04111c; background: linear-gradient(135deg, var(--cyan), var(--violet)); margin-bottom: 10px; }
+    .demo-frame { width: 100%; height: 760px; border: 1px solid var(--border); border-radius: 18px; background: #05080f; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tabs button { font: inherit; font-weight: 700; font-size: .9rem; color: var(--muted); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+    .tabs button[aria-pressed="true"] { color: #04111c; background: var(--cyan); border-color: var(--cyan); }
+    .note { color: var(--muted); font-size: .86rem; margin-top: 10px; }
+    .check { list-style: none; display: grid; gap: 8px; }
+    .check li::before { content: "✓"; color: var(--green); font-weight: 900; margin-right: 10px; }
+    footer { text-align: center; color: var(--muted); font-size: .88rem; padding: 40px 0 50px; border-top: 1px solid rgba(255,255,255,.06); margin-top: 30px; }
+    @media (max-width: 720px) { nav a:not(.pill) { display: none; } .demo-frame { height: 620px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../">
+      <img src="../hexforge-logo.png" alt="HexForge logo" />
+      <span><strong>HexForge Map</strong><small>by HexForge Security</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#demo">Live map</a>
+      <a href="#how">How it works</a>
+      <a href="#agents">Agents</a>
+      <a href="#ci">CI</a>
+      <a class="pill" href="https://github.com/BP202302/hexforge-map" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">Open source · MIT · zero dependencies</span>
+      <h1>See your app the way <span>an attacker does.</span></h1>
+      <p class="lede">One command turns your repo into an interactive security map: where the internet gets in, which routes check auth, what touches your data, where the secrets are. Then your coding agent draws the attack paths, and every claim it makes is checked against the code.</p>
+      <div class="actions">
+        <a class="btn primary" href="#demo">Explore a live map</a>
+        <a class="btn ghost" href="https://github.com/BP202302/hexforge-map" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+      </div>
+      <div class="install">
+<pre><span class="c"># run it once, nothing to install</span>
+uvx --from git+https://github.com/BP202302/hexforge-map hexforge-map scan . --open</pre>
+      </div>
+      <img class="gif" src="demo.gif" alt="Clicking an attack path in HexForge Map highlights it from the internet to the database" width="1100" height="657" />
+    </section>
+
+    <section id="demo">
+      <h2>Click around a real map.</h2>
+      <p class="sub">Both maps were made with HexForge Map and nothing else. Click a box for its routes and findings, or an attack path to light it up.</p>
+      <div class="tabs" role="group" aria-label="Choose a demo map">
+        <button type="button" aria-pressed="true" data-src="vulnerable-shop.html">Vulnerable shop + agent review</button>
+        <button type="button" aria-pressed="false" data-src="juice-shop.html">OWASP Juice Shop (737 files)</button>
+      </div>
+      <iframe class="demo-frame" id="frame" src="vulnerable-shop.html" title="HexForge Map demo" loading="lazy" sandbox="allow-scripts allow-downloads"></iframe>
+      <p class="note">The shop is a deliberately broken app that ships in the repo. Juice Shop v17.1.1 is OWASP's intentionally insecure app, scanned statically from its source (MIT). <a href="vulnerable-shop.html" target="_blank" rel="noopener">Open full screen</a></p>
+    </section>
+
+    <section id="how">
+      <h2>Evidence first. Judgment second.</h2>
+      <p class="sub">Scanners are good at finding lines. Agents are good at reading code. HexForge Map makes each do its own job.</p>
+      <div class="grid">
+        <div class="card"><span class="num">1</span><h3>Scan</h3><p>Routes for Express, Fastify, Koa, NestJS, Next.js, Flask, FastAPI and Django, each with auth ✓ ✗ or ?. 33 code rules, gitleaks-derived secret patterns, OSV for dependencies.</p></div>
+        <div class="card"><span class="num">2</span><h3>Map</h3><p>Outside, entry points, your services, data and secrets, third parties, with the trust boundary drawn in. One self-contained HTML file with a strict CSP.</p></div>
+        <div class="card"><span class="num">3</span><h3>Review</h3><p>Your agent dismisses false positives, finds missing ownership checks, and chains findings into attack paths. Claims without matching code are rejected on the map.</p></div>
+        <div class="card"><span class="num">4</span><h3>Ship</h3><p>Markdown for PRs, SARIF for GitHub code scanning, and <code>--fail-on high</code> for CI. Track the A to F grade over time.</p></div>
+      </div>
+    </section>
+
+    <section id="agents">
+      <h2>Works with the agent you already use.</h2>
+      <p class="sub">The review step is an Agent Skill, so Claude Code, Codex, Cursor and OpenCode can run it. Install it, then ask: <em>"map the security of this repo".</em></p>
+<pre>npx skills add BP202302/hexforge-map</pre>
+    </section>
+
+    <section id="ci">
+      <h2>Drop it into CI.</h2>
+<pre><span class="c"># .github/workflows/security-map.yml</span>
+- uses: actions/checkout@v4
+- uses: BP202302/hexforge-map@main
+  with:
+    fail-on: high</pre>
+      <p class="note">Findings land in the Security tab, the map is uploaded as an artifact and the summary goes on the job page.</p>
+    </section>
+
+    <section>
+      <h2>Private by default.</h2>
+      <ul class="check">
+        <li>Runs on your machine. No account, no server, no telemetry.</li>
+        <li>The only network call sends package names and versions to OSV.dev. <code>--offline</code> turns it off.</li>
+        <li>Secret values are redacted before they reach any output.</li>
+        <li>Static reading only. It never sends a request to your live site.</li>
+      </ul>
+      <div class="actions" style="justify-content:flex-start">
+        <a class="btn primary" href="https://github.com/BP202302/hexforge-map" target="_blank" rel="noopener noreferrer">Get HexForge Map</a>
+        <a class="btn ghost" href="https://github.com/BP202302/hexforge-map#limits-honestly" target="_blank" rel="noopener noreferrer">Read the limits</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 HexForge Security · MIT licensed · <a href="../">hexforgeai.dev</a> · <a href="https://github.com/BP202302/hexforge-map" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      document.getElementById("frame").src = b.dataset.src;
+    }));
+  </script>
+</body>
+</html>
