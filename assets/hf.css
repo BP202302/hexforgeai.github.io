@@ -87,7 +87,7 @@ h1 { font-size: clamp(2rem, 4.3vw, 3.55rem); line-height: 1.08; letter-spacing: 
   text-shadow: 0 0 22px rgba(57, 255, 136, .55);
 }
 .glitch::before, .glitch::after {
-  content: attr(data-text); position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  content: attr(data-text); content: attr(data-text) / ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
 }
 .glitch::before { color: var(--cyan); clip-path: inset(0 0 58% 0); animation: glitch-a 3.4s infinite steps(1); }
 .glitch::after { color: var(--red); clip-path: inset(52% 0 0 0); animation: glitch-b 2.9s infinite steps(1); }
