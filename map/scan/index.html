@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <title>Scan your project in the browser · HexForge Map</title>
+  <meta name="description" content="Run HexForge Map on your own code without installing anything. The real Python scanner runs in your browser with Pyodide: nothing is uploaded. Get the security map, JSON, SARIF and Markdown." />
+  <meta name="theme-color" content="#020503" />
+  <meta property="og:title" content="Scan your project in the browser · HexForge Map" />
+  <meta property="og:description" content="The real scanner, compiled to WebAssembly. Pick a folder, get a security map. Nothing is uploaded." />
+  <meta property="og:image" content="https://hexforgeai.dev/map/og.png" />
+  <meta property="og:url" content="https://hexforgeai.dev/map/scan/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="../../hexforge-logo.png" />
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="../../assets/hf.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <script src="../../assets/hf.js" defer></script>
+  <script src="scan.js" defer></script>
+</head>
+<body>
+  <canvas id="rain" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="../" aria-label="HexForge Map">
+        <img src="../../hexforge-logo.png" alt="" />
+        <span class="who"><b>root</b>@<i>hexforge</i><em>:~/map/scan$</em></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="../">map</a>
+        <a href="#scanner">scan</a>
+        <a href="#how">how_it_works</a>
+        <a href="../#rules">rules</a>
+        <a class="hot" href="https://github.com/BP202302/hexforge-map" target="_blank" rel="noopener noreferrer">github</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero center" style="padding-bottom:10px">
+      <span class="tag">runs in your browser · nothing is uploaded</span>
+      <h1>Scan your own project <span class="glitch" data-text="right here.">right here.</span></h1>
+      <p class="lead">This is the real <b>hexforge-map</b> Python package, running on <b>Pyodide</b> (CPython compiled to WebAssembly) in a background worker. Your files are read into this tab's memory, scanned, and turned into the same map the CLI makes. <b>No server sees your code.</b></p>
+    </section>
+
+    <section id="scanner" style="padding-top:30px">
+      <div class="scan-in">
+        <div class="term">
+          <div class="term-h"><i></i><i></i><i></i>input<span>local only</span></div>
+          <div class="drop" id="drop" tabindex="-1">
+            <div>
+              <p class="big">Drop a <b>project folder</b> or a <b>.zip</b> here</p>
+              <p class="note" style="margin-top:6px">node_modules, .git, dist, build, venvs and binaries are skipped without being read. Files over 1 MB and anything past 5,000 files are skipped too, and listed.</p>
+              <div class="cta">
+                <button type="button" class="btn solid" id="pick-dir">Pick a folder</button>
+                <button type="button" class="btn" id="pick-zip">Pick a .zip</button>
+              </div>
+              <input type="file" id="dir" webkitdirectory directory multiple tabindex="-1" aria-hidden="true" />
+              <input type="file" id="zip" accept=".zip,application/zip" tabindex="-1" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="card">
+            <h3>try a sample</h3>
+            <p>One click, no files of yours needed.</p>
+            <div class="samples">
+              <button type="button" data-sample="samples/vulnerable-shop.zip"><b>vulnerable-shop</b><span>Express + Flask app with planted bugs · 10 files</span></button>
+              <button type="button" data-sample="hexforge_map.zip"><b>hexforge-map itself</b><span>the scanner's own Python source · 18 files</span></button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>options</h3>
+            <label class="opt"><input type="checkbox" id="osv" /> <span><b>Check dependencies against OSV.dev</b><br />Sends package names and versions from your manifests to api.osv.dev, never code. Off by default. If the browser blocks the request, the map is still built and says so.</span></label>
+          </div>
+          <div class="engine" id="engine" role="status" aria-live="polite"><span class="dot"></span><span id="engine-txt">engine: not started</span></div>
+        </div>
+      </div>
+
+      <div class="term live">
+        <div class="term-h"><i></i><i></i><i></i>hexforge-map<span>pyodide · web worker</span></div>
+        <div class="term-b" id="log" role="log" aria-live="polite" aria-label="Scan log"><span class="ln c-mut">[*] HexForge Map in-browser scanner. The engine (about 6 MB over the network, cached after the first visit) starts loading now.</span></div>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <div class="stats">
+          <div><b id="r-grade" class="grade">?</b><span id="r-name">grade</span></div>
+          <div><b id="r-files">0</b><span>source files read</span></div>
+          <div><b id="r-routes">0</b><span id="r-routes-open">routes</span></div>
+          <div><b id="r-find">0</b><span id="r-counts">findings</span></div>
+        </div>
+        <div class="card" style="padding-top:16px">
+          <p class="note" style="margin:0 0 10px"><span class="c-ps">stack</span> <span id="r-stack"></span><br /><span class="c-ps">deps</span> <span id="r-deps"></span></p>
+          <ul class="top-f" id="r-top"></ul>
+        </div>
+        <details class="skipped" id="r-skipped" hidden>
+          <summary id="r-skipped-sum">skipped</summary>
+          <ul id="r-skipped-list"></ul>
+        </details>
+        <div class="frame-h">
+          <div class="dlbar" aria-label="Downloads">
+            <a class="btn solid" id="dl-html" aria-disabled="true">map.html</a>
+            <a class="btn" id="dl-json" aria-disabled="true">json</a>
+            <a class="btn" id="dl-sarif" aria-disabled="true">sarif</a>
+            <a class="btn" id="dl-md" aria-disabled="true">markdown</a>
+          </div>
+          <button type="button" class="btn dim" id="fs">Full screen</button>
+        </div>
+        <iframe class="demo-frame" id="report" title="Your HexForge Map" sandbox="allow-scripts allow-downloads"></iframe>
+        <p class="note">The JSON is the input for <code>hexforge-map render map.json --review review.json</code>: hand it to your coding agent with the <a href="https://github.com/BP202302/hexforge-map" target="_blank" rel="noopener noreferrer">skill</a> to get attack paths. Upload the SARIF to GitHub code scanning.</p>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="sh reveal">
+        <span class="path">how_it_works</span>
+        <h2>Same scanner. <span class="hl">No install.</span></h2>
+        <p>Nothing here is a re-implementation: the page loads the exact package the CLI ships and calls its <code>scan()</code>.</p>
+      </div>
+      <div class="grid">
+        <article class="card reveal" data-id="0x01"><h3>runtime</h3><p>Pyodide runs CPython in WebAssembly inside a Web Worker, so the page stays responsive while it scans. It downloads once from jsDelivr and your browser caches it.</p></article>
+        <article class="card reveal" data-id="0x02"><h3>package</h3><p>hexforge_map is zero-dependency, standard-library Python, so it runs unchanged. The bundle's SHA-256 is checked against <a href="bundle.json">bundle.json</a> on load.</p></article>
+        <article class="card reveal" data-id="0x03"><h3>files</h3><p>Your files go into Pyodide's in-memory file system and disappear when you close the tab. Open DevTools → Network while you scan: no request carries them.</p></article>
+        <article class="card reveal" data-id="0x04"><h3>outputs</h3><p>The interactive map, JSON, SARIF 2.1.0 and Markdown come from the package's own renderers: the same files <code>hexforge-map scan --offline</code> writes, down to the grade and finding ids.</p></article>
+      </div>
+      <p class="note">Big monorepos are faster with the <a href="../#download">desktop app or CLI</a>, which also runs the OSV lookup without browser limits.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span class="sig">// © 2026 HexForge Security</span> · MIT licensed ·
+      <a href="../">HexForge Map</a> ·
+      <a href="https://github.com/BP202302/hexforge-map" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

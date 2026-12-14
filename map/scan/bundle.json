@@ -1,0 +1,32 @@
+{
+  "package": "hexforge_map",
+  "version": "0.2.0",
+  "commit": "70740d52fb04aed5e2dc3d60f66f0e32447e8ac2",
+  "sha256": "a99d005e5d62ff77db50f4f2c249cf032c3f2efc28e1277c74a7d6a40ffa75b0",
+  "bytes": 56466,
+  "files": [
+    "hexforge_map/__init__.py",
+    "hexforge_map/__main__.py",
+    "hexforge_map/cli.py",
+    "hexforge_map/detect/__init__.py",
+    "hexforge_map/detect/deps.py",
+    "hexforge_map/detect/routes.py",
+    "hexforge_map/detect/routes_more.py",
+    "hexforge_map/detect/rules.py",
+    "hexforge_map/detect/stack.py",
+    "hexforge_map/enrich.py",
+    "hexforge_map/graph.py",
+    "hexforge_map/model.py",
+    "hexforge_map/render/__init__.py",
+    "hexforge_map/render/html.py",
+    "hexforge_map/render/reports.py",
+    "hexforge_map/render/template.html",
+    "hexforge_map/scan.py",
+    "hexforge_map/walker.py"
+  ],
+  "samples": {
+    "vulnerable-shop": {
+      "files": 10
+    }
+  }
+}

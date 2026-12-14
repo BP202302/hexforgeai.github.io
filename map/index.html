@@ -15,6 +15,7 @@
   <script>document.documentElement.classList.add("js")</script>
   <link rel="stylesheet" href="../assets/hf.css" />
   <script src="../assets/hf.js" defer></script>
+  <script src="rules.js" defer></script>
 </head>
 <body>
   <canvas id="rain" aria-hidden="true"></canvas>
@@ -27,7 +28,9 @@
       </a>
       <nav class="nav" aria-label="Main navigation">
         <a href="#download">download</a>
+        <a href="scan/">scan_in_browser<sup>new</sup></a>
         <a href="#demo">live_map</a>
+        <a href="#rules">rules</a>
         <a href="#how">how</a>
         <a href="#agents">agents</a>
         <a href="#ci">ci</a>
@@ -44,7 +47,8 @@
         <p class="lead">One command turns your repo into an interactive security map: <b>where the internet gets in</b>, which routes check auth, what touches your data, where the secrets are. Then your coding agent draws the attack paths, and every claim it makes is checked against the code.</p>
         <div class="cta">
           <a class="btn solid" href="#download">Download</a>
-          <a class="btn" href="#demo">Explore a live map</a>
+          <a class="btn" href="scan/">Scan in your browser</a>
+          <a class="btn dim" href="#demo">Explore a live map</a>
           <a class="btn dim" href="https://github.com/BP202302/hexforge-map" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
         <div class="chips"><span>zero_deps</span><span>no_telemetry</span><span>sarif</span><span>agent_skill</span></div>
@@ -57,6 +61,28 @@
     </section>
 
     <img class="gif reveal" src="demo.gif" alt="Clicking an attack path in HexForge Map highlights it from the internet to the database" width="1100" height="657" />
+
+    <section id="scan" class="split">
+      <div class="sh reveal">
+        <span class="path">scan_in_browser</span>
+        <h2 data-decode>Scan your own project in your browser.</h2>
+        <p>Nothing is uploaded. The real Python package runs on Pyodide (CPython in WebAssembly) inside your tab: pick a folder or a .zip and get the full interactive map, plus JSON, SARIF and Markdown to download.</p>
+        <ul class="checks" style="margin-top:18px">
+          <li>Same <code>scan()</code> as the CLI, same grade, same finding ids.</li>
+          <li>Skips node_modules, .git, dist, build and venvs without reading them.</li>
+          <li>Runs in a Web Worker, with a live log while it reads your code.</li>
+          <li>OSV dependency lookup only if you tick it. Source code never leaves.</li>
+        </ul>
+        <div class="cta">
+          <a class="btn solid" href="scan/">Open the scanner</a>
+          <a class="btn dim" href="scan/#how">How it works</a>
+        </div>
+      </div>
+      <div class="term reveal">
+        <div class="term-h"><i></i><i></i><i></i>hexforgeai.dev/map/scan<span>pyodide · web worker</span></div>
+        <div class="term-b tall" data-boot><span class="ln" data-cmd="hexforge-map scan vulnerable-shop.zip --offline   # in your browser"><span class="p c-ps">$ </span>hexforge-map scan vulnerable-shop.zip --offline   # in your browser</span><span class="ln c-mut">[*] unpacking vulnerable-shop.zip (4 KB) in memory</span><span class="ln c-ok">[+] 9 source files read</span><span class="ln c-ok">[+] frameworks  Express, Flask</span><span class="ln c-ok">[+] auth        JWT (jsonwebtoken)</span><span class="ln c-warn">[+] 15 routes, 11 with no auth check found</span><span class="ln c-mut">[*] running 55 code rules and 16 secret patterns on every file</span><span class="ln c-ok">[+] 24 findings after de-duplication</span><span class="ln slow">HexForge Map · vulnerable-shop · grade <span class="c-bad">F</span> · 16 high, 8 medium</span><span class="ln slow c-ok">[✓] done · nothing left this browser</span><span class="ln"><span class="c-ps">$ </span><span class="cursor"></span></span></div>
+      </div>
+    </section>
 
     <section id="download">
       <div class="sh reveal">
@@ -106,6 +132,31 @@ uvx --from git+https://github.com/BP202302/hexforge-map hexforge-map scan . --op
         <article class="card reveal" data-id="0x03"><h3>review</h3><p>Your agent dismisses false positives, finds missing ownership checks and chains findings into attack paths. Claims without matching code are rejected on the map.</p></article>
         <article class="card reveal" data-id="0x04"><h3>ship</h3><p>Markdown for PRs, SARIF for GitHub code scanning and <code>--fail-on high</code> for CI. Track the A to F grade over time.</p></article>
       </div>
+    </section>
+
+    <section id="rules">
+      <div class="sh reveal">
+        <span class="path">rules</span>
+        <h2 data-decode>Every rule, read from the source.</h2>
+        <p>This table is generated from the package's own rule tables, so it can't drift from what the scanner checks. Filter it, then open a rule for its fix, regex and the line that defines it.</p>
+      </div>
+      <div id="rules-app" data-src="rules.json">
+        <div class="filters">
+          <input class="field" id="r-q" type="search" placeholder="filter: sql, CWE-79, secret, flask, jwt…" aria-label="Filter rules" autocomplete="off" spellcheck="false" />
+          <div class="chipset" id="f-sev" role="group" aria-label="Severity"></div>
+          <div class="chipset" id="f-kind" role="group" aria-label="Rule type"></div>
+          <div class="chipset" id="f-lang" role="group" aria-label="Language"></div>
+          <div class="chipset" id="f-cwe" role="group" aria-label="CWE"></div>
+          <div class="count"><span id="r-count">loading rules…</span><span><span id="r-src"></span> · <button type="button" class="linkish" id="r-reset">reset filters</button></span></div>
+        </div>
+        <div class="rules-wrap">
+          <table class="rules">
+            <thead><tr><th scope="col">rule</th><th scope="col">what it flags</th><th scope="col">severity</th><th scope="col" class="hide-s">cwe</th><th scope="col" class="hide-s">stride</th><th scope="col" class="hide-s">applies to</th></tr></thead>
+            <tbody id="r-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="note">Severity drops to info (code) or low (secrets) in test, example and fixture files. Add <code>hexforge: ignore</code> to a line to silence it.</p>
     </section>
 
     <section id="agents" class="split">

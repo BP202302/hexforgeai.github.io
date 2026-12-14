@@ -1,0 +1,2331 @@
+{
+ "generated_from": {
+  "package": "hexforge_map",
+  "version": "0.2.0",
+  "commit": "70740d52fb04aed5e2dc3d60f66f0e32447e8ac2"
+ },
+ "counts": {
+  "code": 55,
+  "secret": 16,
+  "file": 2,
+  "route": 3,
+  "dependency": 1
+ },
+ "stride": {
+  "S": "Spoofing",
+  "T": "Tampering",
+  "R": "Repudiation",
+  "I": "Information disclosure",
+  "D": "Denial of service",
+  "E": "Elevation of privilege"
+ },
+ "notes": [
+  "Findings in test, example and fixture files are lowered to info (code rules) or low (secrets).",
+  "A line with `hexforge: ignore` (or nosec / gitleaks:allow) is skipped.",
+  "Route rules fire when a route has no auth check visible in its definition or middleware."
+ ],
+ "rules": [
+  {
+   "id": "sql-string-build",
+   "title": "SQL query built from strings",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-89",
+   "fix": "Use parameterized queries or the ORM's bound parameters; never put request data into the SQL text.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "(?i)\\b(?:query|execute|executemany|raw|prepare)\\s*\\(\\s*(?:f['\\\"][^'\\\"\\n]*\\b(?:select|insert|update|delete)\\b[^'\\\"\\n]*\\{|['\\\"][^'\\\"\\n]*\\b(?:select|insert|update|delete)\\b[^'\\\"\\n]*['\\\"]\\s*(?:\\+|%\\s*[(\\w]|\\.format\\())",
+   "source": "detect/rules.py",
+   "line": 61
+  },
+  {
+   "id": "sql-concat",
+   "title": "SQL statement concatenated with a variable",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-89",
+   "fix": "Use placeholders and pass values separately.",
+   "confidence": "low",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "['\\\"]\\s*(?:SELECT|INSERT\\s+INTO|UPDATE|DELETE\\s+FROM)\\b[^'\\\"\\n]*['\\\"]\\s*\\+\\s*[\\w$]",
+   "source": "detect/rules.py",
+   "line": 64
+  },
+  {
+   "id": "sql-template-literal",
+   "title": "SQL statement in a template literal with interpolation",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-89",
+   "fix": "Use placeholders (?, $1, :name) and pass values separately.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "`\\s*(?:SELECT|INSERT|UPDATE|DELETE)\\b[^`]*\\$\\{",
+   "source": "detect/rules.py",
+   "line": 67
+  },
+  {
+   "id": "nosql-where",
+   "title": "MongoDB $where or string-built query",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-943",
+   "fix": "Do not run JavaScript in queries; validate types before passing request data to Mongo filters.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "\\$where\\s*:|\\.find\\(\\s*\\{\\s*\\$where",
+   "source": "detect/rules.py",
+   "line": 70
+  },
+  {
+   "id": "command-exec-js",
+   "title": "Shell command built from strings",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-78",
+   "fix": "Use execFile/spawn with an argument array and no shell; allow-list the values.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "\\b(?:exec|execSync|spawn|spawnSync)\\s*\\(\\s*(?:`[^`]*\\$\\{|['\\\"][^'\\\"]*['\\\"]\\s*\\+)",
+   "source": "detect/rules.py",
+   "line": 73
+  },
+  {
+   "id": "command-exec-py",
+   "title": "Shell command with shell=True or os.system",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-78",
+   "fix": "Call subprocess.run([...]) with a list of arguments and shell=False.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Python"
+   ],
+   "exts": [
+    ".py"
+   ],
+   "pattern": "\\bos\\.system\\s*\\(|\\bsubprocess\\.\\w+\\([^)]*shell\\s*=\\s*True|\\bos\\.popen\\s*\\(",
+   "source": "detect/rules.py",
+   "line": 76
+  },
+  {
+   "id": "eval-js",
+   "title": "Dynamic code evaluation",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-95",
+   "fix": "Remove eval; parse data with JSON.parse or a real parser.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "(?<![\\w.$])eval\\s*\\((?!\\s*\\))|new\\s+Function\\s*\\(|vm\\.runIn\\w+Context\\s*\\(|setTimeout\\(\\s*['\\\"`]",
+   "source": "detect/rules.py",
+   "line": 79
+  },
+  {
+   "id": "eval-py",
+   "title": "Dynamic code evaluation",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-95",
+   "fix": "Remove eval/exec; use ast.literal_eval or json.loads for data.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Python"
+   ],
+   "exts": [
+    ".py"
+   ],
+   "pattern": "(?<![\\w.])(?:eval|exec)\\s*\\((?!\\s*\\))",
+   "source": "detect/rules.py",
+   "line": 82
+  },
+  {
+   "id": "unsafe-deserialize",
+   "title": "Unsafe deserialization",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-502",
+   "fix": "Use JSON or yaml.safe_load; never deserialize data a client can send.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "\\bpickle\\.loads?\\s*\\(|\\byaml\\.load\\s*\\((?![^)]*SafeLoader)|\\bunserialize\\s*\\(|\\bmarshal\\.loads\\s*\\(|\\bjsonpickle\\.decode\\s*\\(",
+   "source": "detect/rules.py",
+   "line": 85
+  },
+  {
+   "id": "xxe",
+   "title": "XML parser may resolve external entities",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "I",
+    "T"
+   ],
+   "cwe": "CWE-611",
+   "fix": "Disable external entities (noent: false) or use defusedxml in Python.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "noent\\s*:\\s*true|resolve_entities\\s*=\\s*True|XMLParser\\([^)]*resolve_entities|libxmljs",
+   "source": "detect/rules.py",
+   "line": 88
+  },
+  {
+   "id": "path-traversal",
+   "title": "File path built from request data",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "T"
+   ],
+   "cwe": "CWE-22",
+   "fix": "Resolve the path, then check it stays inside an allowed folder; prefer IDs over file names.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "(?:sendFile|readFile\\w*|createReadStream|send_file|send_from_directory|open|unlink\\w*|writeFile\\w*)\\s*\\([^)]*(?:(?:req|request|ctx\\.request|ctx)\\.(?:query|body|params|headers|cookies|args|form|values|json|files|data|GET|POST)|request\\.(?:args|form|values|json|get_json|data|files|GET|POST|query_params|path_params)|searchParams\\.get|params\\.\\w+|formData\\.get)",
+   "source": "detect/rules.py",
+   "line": 91
+  },
+  {
+   "id": "ssrf",
+   "title": "Server requests a URL taken from the request",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-918",
+   "fix": "Allow-list hosts, block private address ranges and do not follow redirects blindly.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "(?:\\b(?:axios|got|fetch|request|needle|requests|httpx|urlopen|http|https|superagent)|\\))(?:\\.(?:get|post|put|patch|request|head|urlopen))?\\s*\\(\\s*(?:(?:req|request|ctx\\.request|ctx)\\.(?:query|body|params|headers|cookies|args|form|values|json|files|data|GET|POST)|request\\.(?:args|form|values|json|get_json|data|files|GET|POST|query_params|path_params)|searchParams\\.get|params\\.\\w+|formData\\.get)",
+   "source": "detect/rules.py",
+   "line": 94
+  },
+  {
+   "id": "open-redirect",
+   "title": "Redirect target taken from the request",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "S"
+   ],
+   "cwe": "CWE-601",
+   "fix": "Only redirect to relative paths or an allow-list of hosts.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "redirect\\s*\\(\\s*(?:(?:req|request|ctx\\.request|ctx)\\.(?:query|body|params|headers|cookies|args|form|values|json|files|data|GET|POST)|request\\.(?:args|form|values|json|get_json|data|files|GET|POST|query_params|path_params)|searchParams\\.get|params\\.\\w+|formData\\.get)",
+   "source": "detect/rules.py",
+   "line": 97
+  },
+  {
+   "id": "xss-dom",
+   "title": "HTML written from data without encoding",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-79",
+   "fix": "Use textContent or a sanitizer such as DOMPurify.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "HTML"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".htm",
+    ".html",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "\\.innerHTML\\s*=(?!\\s*['\\\"`]\\s*['\\\"`]?\\s*;)|\\.outerHTML\\s*=|document\\.write\\s*\\(|insertAdjacentHTML\\s*\\(",
+   "source": "detect/rules.py",
+   "line": 101
+  },
+  {
+   "id": "xss-react",
+   "title": "dangerouslySetInnerHTML",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-79",
+   "fix": "Sanitize the HTML (DOMPurify) or render it as text.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "dangerouslySetInnerHTML",
+   "source": "detect/rules.py",
+   "line": 104
+  },
+  {
+   "id": "xss-angular-bypass",
+   "title": "Angular sanitizer bypassed",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-79",
+   "fix": "Avoid bypassSecurityTrust*; sanitize the value instead.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "bypassSecurityTrust(?:Html|Script|Style|Url|ResourceUrl)\\s*\\(",
+   "source": "detect/rules.py",
+   "line": 106
+  },
+  {
+   "id": "xss-template",
+   "title": "Template output marked safe or rendered from a string",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-79",
+   "fix": "Render with auto-escaping; never mark request data as safe.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python",
+    "HTML"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".htm",
+    ".html",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "render_template_string\\s*\\(|\\|\\s*safe\\b|Markup\\s*\\(|mark_safe\\s*\\(|v-html\\s*=|\\{@html\\s",
+   "source": "detect/rules.py",
+   "line": 109
+  },
+  {
+   "id": "weak-hash",
+   "title": "Weak hash (MD5/SHA-1)",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-328",
+   "fix": "Use bcrypt/argon2 for passwords and SHA-256 or better elsewhere.",
+   "confidence": "low",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "createHash\\(\\s*['\\\"](?:md5|sha1)['\\\"]|hashlib\\.(?:md5|sha1)\\s*\\(|\\bmd5\\s*\\(",
+   "source": "detect/rules.py",
+   "line": 113
+  },
+  {
+   "id": "jwt-no-verify",
+   "title": "JWT accepted without verifying it",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "stride": [
+    "S",
+    "E"
+   ],
+   "cwe": "CWE-347",
+   "fix": "Verify the signature with jwt.verify / jwt.decode(..., algorithms=[...]) and a secret.",
+   "confidence": "low",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "jwt\\.decode\\([^)]*verify(?:_signature)?['\\\"]?\\s*[:=]\\s*False|algorithms\\s*[:=]\\s*\\[\\s*['\\\"]none['\\\"]|ignoreExpiration\\s*:\\s*true|jwt\\.decode\\s*\\(",
+   "source": "detect/rules.py",
+   "line": 116
+  },
+  {
+   "id": "hardcoded-jwt-secret",
+   "title": "JWT signed with a hard-coded secret",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "S",
+    "E"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Load the signing key from a secret store or environment variable and rotate it.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "jwt\\.(?:sign|encode|verify|decode)\\((?:[^()]|\\([^()]*\\))*,\\s*['\\\"][^'\\\"]{3,}['\\\"]",
+   "source": "detect/rules.py",
+   "line": 119
+  },
+  {
+   "id": "insecure-random",
+   "title": "Math.random used for a token or id",
+   "severity": "low",
+   "severity_range": [
+    "low"
+   ],
+   "stride": [
+    "S"
+   ],
+   "cwe": "CWE-330",
+   "fix": "Use crypto.randomBytes / crypto.randomUUID.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "(?i)(?:token|secret|password|otp|nonce|session\\w*id)\\w*\\s*[:=][^\\n;]*Math\\.random\\(",
+   "source": "detect/rules.py",
+   "line": 122
+  },
+  {
+   "id": "tls-verify-off",
+   "title": "TLS certificate checks disabled",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "T"
+   ],
+   "cwe": "CWE-295",
+   "fix": "Keep certificate verification on; trust a private CA explicitly if you need one.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python",
+    "Config"
+   ],
+   "exts": [
+    ".cfg",
+    ".cjs",
+    ".conf",
+    ".cts",
+    ".env",
+    ".ini",
+    ".js",
+    ".json",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".properties",
+    ".py",
+    ".svelte",
+    ".tf",
+    ".toml",
+    ".ts",
+    ".tsx",
+    ".vue",
+    ".xml",
+    ".yaml",
+    ".yml"
+   ],
+   "pattern": "rejectUnauthorized\\s*:\\s*false|NODE_TLS_REJECT_UNAUTHORIZED\\s*=?\\s*['\\\"]?0|verify\\s*=\\s*False|ssl\\._create_unverified_context",
+   "source": "detect/rules.py",
+   "line": 126
+  },
+  {
+   "id": "cors-wildcard",
+   "title": "CORS allows any origin",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "I"
+   ],
+   "cwe": "CWE-942",
+   "fix": "List the exact origins that may call the API, especially with credentials.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python",
+    "Config"
+   ],
+   "exts": [
+    ".cfg",
+    ".cjs",
+    ".conf",
+    ".cts",
+    ".env",
+    ".ini",
+    ".js",
+    ".json",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".properties",
+    ".py",
+    ".svelte",
+    ".tf",
+    ".toml",
+    ".ts",
+    ".tsx",
+    ".vue",
+    ".xml",
+    ".yaml",
+    ".yml"
+   ],
+   "pattern": "origin\\s*:\\s*['\\\"]\\*['\\\"]|Access-Control-Allow-Origin['\\\"]?\\s*[,:]\\s*['\\\"]\\*|cors\\(\\s*\\)|CORS\\(\\s*app\\s*\\)|allow_origins\\s*=\\s*\\[\\s*['\\\"]\\*['\\\"]|CORS_ORIGIN_ALLOW_ALL\\s*=\\s*True",
+   "source": "detect/rules.py",
+   "line": 129
+  },
+  {
+   "id": "debug-on",
+   "title": "Debug mode enabled",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "I"
+   ],
+   "cwe": "CWE-489",
+   "fix": "Turn debug off in production; the debugger can run code and leak stack traces.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Python",
+    "Config"
+   ],
+   "exts": [
+    ".cfg",
+    ".conf",
+    ".env",
+    ".ini",
+    ".json",
+    ".properties",
+    ".py",
+    ".tf",
+    ".toml",
+    ".xml",
+    ".yaml",
+    ".yml"
+   ],
+   "pattern": "app\\.run\\([^)]*debug\\s*=\\s*True|^\\s*DEBUG\\s*=\\s*True\\b|FLASK_DEBUG\\s*=\\s*1",
+   "source": "detect/rules.py",
+   "line": 132
+  },
+  {
+   "id": "cookie-flags",
+   "title": "Session cookie without Secure/HttpOnly",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-614",
+   "fix": "Set Secure, HttpOnly and SameSite on session cookies.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "(?:secure|httpOnly|httponly)\\s*:\\s*false|SESSION_COOKIE_SECURE\\s*=\\s*False|SESSION_COOKIE_HTTPONLY\\s*=\\s*False|set_cookie\\([^)]*httponly\\s*=\\s*False",
+   "source": "detect/rules.py",
+   "line": 135
+  },
+  {
+   "id": "hardcoded-session-secret",
+   "title": "Session/app secret hard-coded",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "S",
+    "E"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Read the secret from the environment and keep it out of the repo.",
+   "confidence": "low",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "(?:secret|SECRET_KEY|secret_key)\\s*[:=]\\s*['\\\"](?!\\s*['\\\"])(?![A-Z_]+['\\\"])[^'\\\"\\s]{4,}['\\\"]",
+   "source": "detect/rules.py",
+   "line": 138
+  },
+  {
+   "id": "directory-listing",
+   "title": "Directory listing exposed",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "I"
+   ],
+   "cwe": "CWE-548",
+   "fix": "Remove directory listings; serve only the files you mean to publish.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Config"
+   ],
+   "exts": [
+    ".cfg",
+    ".cjs",
+    ".conf",
+    ".cts",
+    ".env",
+    ".ini",
+    ".js",
+    ".json",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".properties",
+    ".svelte",
+    ".tf",
+    ".toml",
+    ".ts",
+    ".tsx",
+    ".vue",
+    ".xml",
+    ".yaml",
+    ".yml"
+   ],
+   "pattern": "serveIndex\\s*\\(|autoindex\\s+on",
+   "source": "detect/rules.py",
+   "line": 141
+  },
+  {
+   "id": "helmet-off",
+   "title": "Security headers turned off",
+   "severity": "low",
+   "severity_range": [
+    "low"
+   ],
+   "stride": [
+    "I"
+   ],
+   "cwe": "CWE-693",
+   "fix": "Keep CSP and frame protection on; tune them instead of disabling.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "helmet\\([^)]*contentSecurityPolicy\\s*:\\s*false|frameguard\\s*:\\s*false|X-Frame-Options['\\\"]?\\s*[,:]\\s*['\\\"]ALLOWALL",
+   "source": "detect/rules.py",
+   "line": 144
+  },
+  {
+   "id": "upload-unrestricted",
+   "title": "File upload without type or size limits",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "T",
+    "D"
+   ],
+   "cwe": "CWE-434",
+   "fix": "Limit size and allowed types, store outside the web root and rename files.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "multer\\(\\s*\\{\\s*dest\\s*:|multer\\(\\s*\\)|upload\\.(?:any|array)\\s*\\(",
+   "source": "detect/rules.py",
+   "line": 147
+  },
+  {
+   "id": "regex-dos",
+   "title": "Regular expression built from request data",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "D"
+   ],
+   "cwe": "CWE-1333",
+   "fix": "Escape user input before building a regex, or use plain string matching.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "new\\s+RegExp\\s*\\(\\s*(?:(?:req|request|ctx\\.request|ctx)\\.(?:query|body|params|headers|cookies|args|form|values|json|files|data|GET|POST)|request\\.(?:args|form|values|json|get_json|data|files|GET|POST|query_params|path_params)|searchParams\\.get|params\\.\\w+|formData\\.get)|re\\.compile\\s*\\(\\s*(?:(?:req|request|ctx\\.request|ctx)\\.(?:query|body|params|headers|cookies|args|form|values|json|files|data|GET|POST)|request\\.(?:args|form|values|json|get_json|data|files|GET|POST|query_params|path_params)|searchParams\\.get|params\\.\\w+|formData\\.get)",
+   "source": "detect/rules.py",
+   "line": 150
+  },
+  {
+   "id": "sql-sprintf-go",
+   "title": "SQL query built with fmt.Sprintf",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-89",
+   "fix": "Pass values as query arguments ($1 or ?) instead of formatting them into the SQL text.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Go"
+   ],
+   "exts": [
+    ".go"
+   ],
+   "pattern": "fmt\\.Sprintf\\(\\s*\\\"[^\\\"\\n]*\\b(?:SELECT|INSERT\\s+INTO|UPDATE|DELETE\\s+FROM)\\b[^\\\"\\n]*%[sv]",
+   "source": "detect/rules.py",
+   "line": 154
+  },
+  {
+   "id": "sql-concat-more",
+   "title": "SQL statement concatenated with a variable",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-89",
+   "fix": "Use prepared statements with bound parameters.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Go",
+    "Java/Kotlin",
+    "PHP"
+   ],
+   "exts": [
+    ".go",
+    ".java",
+    ".kt",
+    ".php"
+   ],
+   "pattern": "\\\"\\s*(?:SELECT|INSERT\\s+INTO|UPDATE|DELETE\\s+FROM)\\b[^\\\"\\n]*\\\"\\s*(?:\\+|\\.)\\s*\\$?[\\w(]",
+   "source": "detect/rules.py",
+   "line": 157
+  },
+  {
+   "id": "sql-interpolation-php",
+   "title": "SQL query with request data or interpolated variables",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-89",
+   "fix": "Use bindings: DB::select('... where id = ?', [$id]) or Eloquent query methods.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "PHP"
+   ],
+   "exts": [
+    ".php"
+   ],
+   "pattern": "(?:mysqli?_query|->query|->exec|->prepare|DB::(?:raw|select|statement|unprepared)|(?:where|select|orderBy|having)Raw)\\s*\\([^;\\n]*(?:\\$_(?:GET|POST|REQUEST|COOKIE)|\\$request->|\\\"[^\\\"\\n]*\\b(?:SELECT|INSERT|UPDATE|DELETE|WHERE)\\b[^\\\"\\n]*\\$\\w)",
+   "source": "detect/rules.py",
+   "line": 160
+  },
+  {
+   "id": "sql-interpolation-rb",
+   "title": "SQL fragment with string interpolation",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-89",
+   "fix": "Pass values as bind parameters: where(\"id = ?\", id) or a hash condition.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".rb"
+   ],
+   "pattern": "\\.(?:where|find_by_sql|execute|exec_query|select|order|joins|group|having|pluck|exists\\?)\\s*\\(?\\s*\\\"[^\\\"\\n]*#\\{",
+   "source": "detect/rules.py",
+   "line": 163
+  },
+  {
+   "id": "command-exec-go",
+   "title": "Shell command run through sh -c",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-78",
+   "fix": "Run the program directly with an argument list and allow-list the values.",
+   "confidence": "low",
+   "kind": "code",
+   "langs": [
+    "Go"
+   ],
+   "exts": [
+    ".go"
+   ],
+   "pattern": "exec\\.Command(?:Context)?\\(\\s*(?:\\w+,\\s*)?\\\"(?:sh|bash|/bin/sh|/bin/bash|cmd(?:\\.exe)?|powershell)\\\"\\s*,\\s*\\\"(?:-c|/c|/C|-Command)\\\"",
+   "source": "detect/rules.py",
+   "line": 166
+  },
+  {
+   "id": "command-exec-java",
+   "title": "Runtime.exec / ProcessBuilder with a built command",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-78",
+   "fix": "Pass an argument array without a shell and allow-list the values.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Java/Kotlin"
+   ],
+   "exts": [
+    ".java",
+    ".kt"
+   ],
+   "pattern": "Runtime\\.getRuntime\\(\\)\\.exec\\s*\\([^)]*(?:\\+|\\$\\{|String\\.format)|new\\s+ProcessBuilder\\s*\\([^)]*(?:\\+|\\\"(?:sh|bash|cmd)\\\")",
+   "source": "detect/rules.py",
+   "line": 169
+  },
+  {
+   "id": "command-exec-php",
+   "title": "Shell command built from variables",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-78",
+   "fix": "Avoid the shell; if unavoidable, use escapeshellarg on every value and an allow-list.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "PHP"
+   ],
+   "exts": [
+    ".php"
+   ],
+   "pattern": "\\b(?:exec|shell_exec|system|passthru|popen|proc_open)\\s*\\([^;\\n]*\\$|`[^`\\n]*\\$\\w",
+   "source": "detect/rules.py",
+   "line": 172
+  },
+  {
+   "id": "command-exec-rb",
+   "title": "Shell command with string interpolation",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-78",
+   "fix": "Pass the command as separate arguments: system(\"ls\", dir), and allow-list the values.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".rb"
+   ],
+   "pattern": "(?:\\bsystem|\\bexec|\\bspawn|IO\\.popen|Open3\\.\\w+|%x)\\s*[\\(\\[{]?\\s*\\\"[^\\\"\\n]*#\\{|`[^`\\n]*#\\{",
+   "source": "detect/rules.py",
+   "line": 175
+  },
+  {
+   "id": "kernel-open-rb",
+   "title": "Kernel#open or send with request data",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-94",
+   "fix": "Never pass request data to open/send/constantize; map it to an allow-listed value first.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".rb"
+   ],
+   "pattern": "(?<![\\w.])(?:open|URI\\.open)\\s*\\(\\s*params\\[|\\.(?:send|public_send|constantize)\\s*\\(?\\s*params\\[",
+   "source": "detect/rules.py",
+   "line": 178
+  },
+  {
+   "id": "eval-more",
+   "title": "Dynamic code evaluation",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-95",
+   "fix": "Remove eval; parse data with a real parser.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "PHP",
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "(?<![\\w>$])eval\\s*\\(|\\bassert\\s*\\(\\s*\\$|preg_replace\\s*\\(\\s*['\\\"].*/e['\\\"]|\\b(?:instance_eval|class_eval|module_eval)\\s*\\(",
+   "source": "detect/rules.py",
+   "line": 181
+  },
+  {
+   "id": "unsafe-deserialize-more",
+   "title": "Unsafe deserialization",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-502",
+   "fix": "Use JSON (or YAML.safe_load) and never deserialize objects a client can send.",
+   "confidence": "low",
+   "kind": "code",
+   "langs": [
+    "Go",
+    "Java/Kotlin",
+    "PHP",
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".go",
+    ".java",
+    ".kt",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "\\bunserialize\\s*\\(|new\\s+ObjectInputStream\\s*\\(|\\bXMLDecoder\\s*\\(|\\.enableDefaultTyping\\s*\\(|Marshal\\.load\\s*\\(|YAML\\.(?:load|unsafe_load)\\s*\\(|\\bgob\\.NewDecoder\\(\\s*r\\.Body",
+   "source": "detect/rules.py",
+   "line": 184
+  },
+  {
+   "id": "file-include-php",
+   "title": "File include path from the request",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "stride": [
+    "T",
+    "E"
+   ],
+   "cwe": "CWE-98",
+   "fix": "Never include a path a client controls; map allowed names to fixed files.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "PHP"
+   ],
+   "exts": [
+    ".php"
+   ],
+   "pattern": "\\b(?:include|require)(?:_once)?\\s*\\(?\\s*[^;\\n]*\\$_(?:GET|POST|REQUEST|COOKIE)",
+   "source": "detect/rules.py",
+   "line": 187
+  },
+  {
+   "id": "path-traversal-more",
+   "title": "File path built from request data",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "T"
+   ],
+   "cwe": "CWE-22",
+   "fix": "Clean the path, check it stays inside an allowed folder, and prefer ids over file names.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Go",
+    "Java/Kotlin",
+    "PHP",
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".go",
+    ".java",
+    ".kt",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "(?:os\\.(?:Open|ReadFile|Create|Remove)|http\\.ServeFile|filepath\\.Join|c\\.File|new\\s+File|Paths\\.get|Files\\.\\w+|file_get_contents|fopen|readfile|unlink|send_file|File\\.(?:read|open|delete))\\s*\\([^)\\n]*(?:r\\.URL\\.Query\\(\\)\\.Get|r\\.(?:FormValue|PostFormValue)|c\\.(?:Query|Param|PostForm|QueryParam|FormValue|DefaultQuery)\\(|chi\\.URLParam|mux\\.Vars|request\\.getParameter|getHeader\\(|\\$_(?:GET|POST|REQUEST|COOKIE|FILES)\\b|\\$request->(?:input|get|query|all|post)\\b|request\\(\\)->(?:input|get)|params\\[|params\\.(?:require|fetch|permit))",
+   "source": "detect/rules.py",
+   "line": 190
+  },
+  {
+   "id": "ssrf-more",
+   "title": "Server requests a URL taken from the request",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-918",
+   "fix": "Allow-list hosts, block private address ranges and don't follow redirects blindly.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Go",
+    "Java/Kotlin",
+    "PHP",
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".go",
+    ".java",
+    ".kt",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "(?:http\\.(?:Get|Post|Head)|http\\.NewRequest\\w*\\([^,]+,|new\\s+URL|RestTemplate\\(\\)\\.\\w+|\\.getForObject|WebClient\\.create|file_get_contents|curl_init|Http::(?:get|post)|Net::HTTP\\.get\\w*|URI\\.parse|HTTParty\\.\\w+|Faraday\\.get)\\s*\\(\\s*(?:URI\\()?\\s*(?:r\\.URL\\.Query\\(\\)\\.Get|r\\.(?:FormValue|PostFormValue)|c\\.(?:Query|Param|PostForm|QueryParam|FormValue|DefaultQuery)\\(|chi\\.URLParam|mux\\.Vars|request\\.getParameter|getHeader\\(|\\$_(?:GET|POST|REQUEST|COOKIE|FILES)\\b|\\$request->(?:input|get|query|all|post)\\b|request\\(\\)->(?:input|get)|params\\[|params\\.(?:require|fetch|permit))",
+   "source": "detect/rules.py",
+   "line": 193
+  },
+  {
+   "id": "open-redirect-more",
+   "title": "Redirect target taken from the request",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "S"
+   ],
+   "cwe": "CWE-601",
+   "fix": "Only redirect to relative paths or an allow-list of hosts.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Go",
+    "Java/Kotlin",
+    "PHP",
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".go",
+    ".java",
+    ".kt",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "(?:http\\.Redirect\\(\\s*\\w+,\\s*\\w+,|c\\.Redirect\\(\\s*[\\w.]+,|sendRedirect\\(|redirect_to\\s*\\(?|redirect\\(\\)->away\\(|header\\(\\s*['\\\"]Location:[^)]*\\.)\\s*(?:r\\.URL\\.Query\\(\\)\\.Get|r\\.(?:FormValue|PostFormValue)|c\\.(?:Query|Param|PostForm|QueryParam|FormValue|DefaultQuery)\\(|chi\\.URLParam|mux\\.Vars|request\\.getParameter|getHeader\\(|\\$_(?:GET|POST|REQUEST|COOKIE|FILES)\\b|\\$request->(?:input|get|query|all|post)\\b|request\\(\\)->(?:input|get)|params\\[|params\\.(?:require|fetch|permit))",
+   "source": "detect/rules.py",
+   "line": 196
+  },
+  {
+   "id": "xss-more",
+   "title": "Output marked safe or echoed without escaping",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-79",
+   "fix": "Let the template engine escape output; never mark request data as safe.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Go",
+    "Java/Kotlin",
+    "PHP",
+    "Ruby",
+    "HTML"
+   ],
+   "exts": [
+    ".erb",
+    ".go",
+    ".htm",
+    ".html",
+    ".java",
+    ".kt",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "\\.html_safe\\b|(?<![\\w.])raw\\s*\\(?\\s*(?:params|@)|<%==|\\{!!\\s*\\$|echo\\s+\\$_(?:GET|POST|REQUEST)|template\\.(?:HTML|JS)\\s*\\(|th:utext",
+   "source": "detect/rules.py",
+   "line": 199
+  },
+  {
+   "id": "mass-assignment",
+   "title": "Mass assignment of every request field",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "T"
+   ],
+   "cwe": "CWE-915",
+   "fix": "Permit or validate only the fields a user may set.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "PHP",
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "params\\.permit!|\\$guarded\\s*=\\s*\\[\\s*\\]|->(?:fill|update|create)\\(\\s*\\$request->all\\(\\)\\s*\\)|::create\\(\\s*\\$request->all\\(\\)",
+   "source": "detect/rules.py",
+   "line": 202
+  },
+  {
+   "id": "csrf-disabled",
+   "title": "CSRF protection turned off",
+   "severity": "low",
+   "severity_range": [
+    "low"
+   ],
+   "stride": [
+    "T"
+   ],
+   "cwe": "CWE-352",
+   "fix": "Keep CSRF protection on for cookie-based sessions; only token-authenticated APIs can skip it.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Java/Kotlin",
+    "PHP",
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".java",
+    ".kt",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "csrf\\(\\)\\s*\\.\\s*disable\\(\\)|csrf\\s*\\(\\s*(?:AbstractHttpConfigurer::disable|\\w+\\s*->\\s*\\w+\\.disable\\(\\)|\\{\\s*disable\\(\\)|\\{\\s*it\\.disable\\(\\))|skip_before_action\\s+:verify_authenticity_token|protect_from_forgery\\s+with:\\s*:null_session|protected\\s+\\$except\\s*=\\s*\\[\\s*['\\\"]\\*['\\\"]",
+   "source": "detect/rules.py",
+   "line": 205
+  },
+  {
+   "id": "weak-hash-more",
+   "title": "Weak hash (MD5/SHA-1)",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-328",
+   "fix": "Use bcrypt/argon2 for passwords and SHA-256 or better elsewhere.",
+   "confidence": "low",
+   "kind": "code",
+   "langs": [
+    "Go",
+    "Java/Kotlin",
+    "PHP",
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".go",
+    ".java",
+    ".kt",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "\\b(?:md5|sha1)\\.(?:New|Sum)\\(|MessageDigest\\.getInstance\\(\\s*\\\"(?:MD5|SHA-?1)\\\"|\\b(?:md5|sha1)\\s*\\(\\s*\\$|Digest::(?:MD5|SHA1)",
+   "source": "detect/rules.py",
+   "line": 208
+  },
+  {
+   "id": "tls-verify-off-more",
+   "title": "TLS certificate checks disabled",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "T"
+   ],
+   "cwe": "CWE-295",
+   "fix": "Keep certificate verification on; trust a private CA explicitly if you need one.",
+   "confidence": "low",
+   "kind": "code",
+   "langs": [
+    "Go",
+    "Java/Kotlin",
+    "PHP",
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".go",
+    ".java",
+    ".kt",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "InsecureSkipVerify\\s*:\\s*true|CURLOPT_SSL_VERIFY(?:PEER|HOST)\\s*,\\s*(?:false|0)|['\\\"]verify['\\\"]\\s*=>\\s*false|withoutVerifying\\(\\)|VERIFY_NONE|NoopHostnameVerifier|ALLOW_ALL_HOSTNAME_VERIFIER|TrustAllCerts|X509TrustManager\\s*\\{",
+   "source": "detect/rules.py",
+   "line": 211
+  },
+  {
+   "id": "debug-on-more",
+   "title": "Debug or stack traces exposed",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "I"
+   ],
+   "cwe": "CWE-489",
+   "fix": "Turn debug output off in production.",
+   "confidence": "low",
+   "kind": "code",
+   "langs": [
+    "Go",
+    "Ruby",
+    "Config"
+   ],
+   "exts": [
+    ".go",
+    ".properties",
+    ".rb",
+    ".yaml",
+    ".yml"
+   ],
+   "pattern": "^\\s*APP_DEBUG\\s*=\\s*true|include-stacktrace\\s*[:=]\\s*always|gin\\.SetMode\\(\\s*gin\\.DebugMode|config\\.consider_all_requests_local\\s*=\\s*true",
+   "source": "detect/rules.py",
+   "line": 214
+  },
+  {
+   "id": "cors-wildcard-more",
+   "title": "CORS allows any origin",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "stride": [
+    "I"
+   ],
+   "cwe": "CWE-942",
+   "fix": "List the exact origins that may call the API.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Go",
+    "Java/Kotlin",
+    "PHP",
+    "Ruby"
+   ],
+   "exts": [
+    ".erb",
+    ".go",
+    ".java",
+    ".kt",
+    ".php",
+    ".rb"
+   ],
+   "pattern": "AllowOrigins\\s*:\\s*\\[\\]string\\{\\s*\\\"\\*\\\"|AllowAllOrigins\\s*:\\s*true|@CrossOrigin\\s*(?:\\(\\s*(?:origins\\s*=\\s*)?\\\"\\*\\\"\\s*\\))?\\s*$|allowedOrigins\\(\\s*\\\"\\*\\\"|['\\\"]allowed_origins['\\\"]\\s*=>\\s*\\[\\s*['\\\"]\\*['\\\"]|origins\\s+['\\\"]\\*['\\\"]",
+   "source": "detect/rules.py",
+   "line": 218
+  },
+  {
+   "id": "firebase-open-rules",
+   "title": "Firebase rules allow anyone to read or write",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "stride": [
+    "I",
+    "T"
+   ],
+   "cwe": "CWE-284",
+   "fix": "Require request.auth and check ownership in the rules.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "Config"
+   ],
+   "exts": [
+    ".json",
+    ".rules"
+   ],
+   "pattern": "allow\\s+(?:read|write|read\\s*,\\s*write)\\s*:\\s*if\\s+true|['\\\"]\\.(?:read|write)['\\\"]\\s*:\\s*(?:true|['\\\"]true['\\\"])",
+   "source": "detect/rules.py",
+   "line": 221
+  },
+  {
+   "id": "supabase-service-role-client",
+   "title": "Supabase service-role key used in client code",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "stride": [
+    "E",
+    "I"
+   ],
+   "cwe": "CWE-522",
+   "fix": "The service-role key bypasses RLS; keep it on the server only and rotate it.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Config"
+   ],
+   "exts": [
+    ".cfg",
+    ".cjs",
+    ".conf",
+    ".cts",
+    ".env",
+    ".ini",
+    ".js",
+    ".json",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".properties",
+    ".svelte",
+    ".tf",
+    ".toml",
+    ".ts",
+    ".tsx",
+    ".vue",
+    ".xml",
+    ".yaml",
+    ".yml"
+   ],
+   "pattern": "(?:NEXT_PUBLIC|VITE|REACT_APP|PUBLIC)_\\w*SERVICE_ROLE",
+   "source": "detect/rules.py",
+   "line": 224
+  },
+  {
+   "id": "logging-secrets",
+   "title": "Secret or password written to logs",
+   "severity": "low",
+   "severity_range": [
+    "low"
+   ],
+   "stride": [
+    "I",
+    "R"
+   ],
+   "cwe": "CWE-532",
+   "fix": "Do not log credentials; log an id or a masked value.",
+   "confidence": "medium",
+   "kind": "code",
+   "langs": [
+    "JS/TS",
+    "Python"
+   ],
+   "exts": [
+    ".cjs",
+    ".cts",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".mts",
+    ".py",
+    ".svelte",
+    ".ts",
+    ".tsx",
+    ".vue"
+   ],
+   "pattern": "(?:console\\.log|logger\\.\\w+|print|logging\\.\\w+)\\s*\\([^)]*\\b(?:password|passwd|secret|token|apiKey|api_key)\\b",
+   "source": "detect/rules.py",
+   "line": 227
+  },
+  {
+   "id": "secret-aws-access-key",
+   "title": "AWS access key ID in source",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b((?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16})\\b",
+   "source": "detect/rules.py",
+   "line": 233
+  },
+  {
+   "id": "secret-github-token",
+   "title": "GitHub token in source",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b((?:ghp|gho|ghu|ghs|ghr)_[0-9a-zA-Z]{36}|github_pat_\\w{82})\\b",
+   "source": "detect/rules.py",
+   "line": 234
+  },
+  {
+   "id": "secret-gitlab-token",
+   "title": "GitLab token in source",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b(glpat-[0-9a-zA-Z\\-_]{20})\\b",
+   "source": "detect/rules.py",
+   "line": 235
+  },
+  {
+   "id": "secret-slack-token",
+   "title": "Slack token in source",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b(xox[baprs]-[0-9a-zA-Z-]{10,48})\\b",
+   "source": "detect/rules.py",
+   "line": 236
+  },
+  {
+   "id": "secret-slack-webhook",
+   "title": "Slack webhook URL in source",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "(https://hooks\\.slack\\.com/services/[A-Za-z0-9+/]{43,56})",
+   "source": "detect/rules.py",
+   "line": 237
+  },
+  {
+   "id": "secret-stripe-key",
+   "title": "Stripe secret key in source",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b((?:sk|rk)_(?:live|test)_[0-9a-zA-Z]{16,99})\\b",
+   "source": "detect/rules.py",
+   "line": 238
+  },
+  {
+   "id": "secret-google-api-key",
+   "title": "Google API key in source",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b(AIza[0-9A-Za-z\\-_]{35})\\b",
+   "source": "detect/rules.py",
+   "line": 239
+  },
+  {
+   "id": "secret-openai-key",
+   "title": "OpenAI API key in source",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b(sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_\\-]{20,}T3BlbkFJ[A-Za-z0-9_\\-]{20,})\\b",
+   "source": "detect/rules.py",
+   "line": 240
+  },
+  {
+   "id": "secret-anthropic-key",
+   "title": "Anthropic API key in source",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b(sk-ant-(?:api03|admin01)-[a-zA-Z0-9_\\-]{80,120})",
+   "source": "detect/rules.py",
+   "line": 241
+  },
+  {
+   "id": "secret-twilio-key",
+   "title": "Twilio API key in source",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b(SK[0-9a-fA-F]{32})\\b",
+   "source": "detect/rules.py",
+   "line": 242
+  },
+  {
+   "id": "secret-sendgrid-key",
+   "title": "SendGrid API key in source",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b(SG\\.[a-zA-Z0-9=_\\-.]{66})\\b",
+   "source": "detect/rules.py",
+   "line": 243
+  },
+  {
+   "id": "secret-npm-token",
+   "title": "npm access token in source",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b(npm_[a-zA-Z0-9]{36})\\b",
+   "source": "detect/rules.py",
+   "line": 244
+  },
+  {
+   "id": "secret-private-key",
+   "title": "Private key in source",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "(-----BEGIN[ A-Z0-9_-]{0,100}PRIVATE KEY(?: BLOCK)?-----)",
+   "source": "detect/rules.py",
+   "line": 245
+  },
+  {
+   "id": "secret-jwt",
+   "title": "Hard-coded JSON Web Token in source",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "medium",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "\\b(ey[a-zA-Z0-9]{17,}\\.ey[a-zA-Z0-9/_\\-]{17,}\\.(?:[a-zA-Z0-9/_\\-]{10,}={0,2})?)",
+   "source": "detect/rules.py",
+   "line": 246
+  },
+  {
+   "id": "secret-db-url-password",
+   "title": "Database URL with a password in source",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "high",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "((?:postgres(?:ql)?|mysql|mongodb(?:\\+srv)?|redis|amqp)://[^:/\\s'\\\"]+:[^@/\\s'\\\"]{3,}@[^\\s'\\\"]+)",
+   "source": "detect/rules.py",
+   "line": 247
+  },
+  {
+   "id": "secret-generic-secret",
+   "title": "Hard-coded credential in source",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-798",
+   "fix": "Revoke and rotate this credential, remove it from git history and load it from a secret store.",
+   "confidence": "medium",
+   "kind": "secret",
+   "langs": [
+    "Any file"
+   ],
+   "pattern": "(?i)\\b(?:api[_-]?key|apikey|secret[_-]?key|client[_-]?secret|auth[_-]?token|access[_-]?token|password|passwd)\\b\\s*[:=]\\s*['\\\"]([A-Za-z0-9_\\-+/=!@#$%^&*.]{12,})['\\\"]",
+   "source": "detect/rules.py",
+   "line": 248
+  },
+  {
+   "id": "env-file-committed",
+   "title": "Environment file committed to the repo",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "severity_note": "",
+   "stride": [
+    "I"
+   ],
+   "cwe": "CWE-538",
+   "fix": "Remove it from git history, rotate every value in it and add it to .gitignore.",
+   "confidence": "high",
+   "kind": "file",
+   "langs": [],
+   "pattern": null,
+   "source": "detect/rules.py",
+   "line": 300
+  },
+  {
+   "id": "private-key-file",
+   "title": "Private key file committed",
+   "severity": "critical",
+   "severity_range": [
+    "critical"
+   ],
+   "severity_note": "",
+   "stride": [
+    "I",
+    "S"
+   ],
+   "cwe": "CWE-321",
+   "fix": "Remove the key from the repo and its history, then issue a new one.",
+   "confidence": "high",
+   "kind": "file",
+   "langs": [],
+   "pattern": null,
+   "source": "detect/rules.py",
+   "line": 304
+  },
+  {
+   "id": "admin-route-no-auth",
+   "title": "Sensitive-looking route {method} {path} with no auth check found",
+   "severity": "high",
+   "severity_range": [
+    "high"
+   ],
+   "severity_note": "",
+   "stride": [
+    "E",
+    "I"
+   ],
+   "cwe": "CWE-306",
+   "fix": "Put this route behind authentication and an admin role check, or remove it from production.",
+   "confidence": "low",
+   "kind": "route",
+   "langs": [],
+   "pattern": null,
+   "source": "graph.py",
+   "line": 32
+  },
+  {
+   "id": "write-route-no-auth",
+   "title": "{method} {path} changes data with no auth check found",
+   "severity": "high",
+   "severity_range": [
+    "high",
+    "medium"
+   ],
+   "severity_note": "",
+   "stride": [
+    "S",
+    "E"
+   ],
+   "cwe": "CWE-862",
+   "fix": "Check who the caller is and that they own the record before changing it.",
+   "confidence": "low",
+   "kind": "route",
+   "langs": [],
+   "pattern": null,
+   "source": "graph.py",
+   "line": 37
+  },
+  {
+   "id": "server-action-no-auth",
+   "title": "Server action {path} has no auth check found",
+   "severity": "medium",
+   "severity_range": [
+    "medium"
+   ],
+   "severity_note": "",
+   "stride": [
+    "S",
+    "E"
+   ],
+   "cwe": "CWE-862",
+   "fix": "Server actions are public HTTP endpoints; check the session inside every action.",
+   "confidence": "low",
+   "kind": "route",
+   "langs": [],
+   "pattern": null,
+   "source": "graph.py",
+   "line": 42
+  },
+  {
+   "id": "vulnerable-dependency",
+   "title": "{name}@{version} has … known vulnerabilit…",
+   "severity": "critical",
+   "severity_range": [
+    "critical",
+    "high",
+    "medium",
+    "low"
+   ],
+   "severity_note": "set from the advisory's own severity",
+   "stride": [
+    "T",
+    "I"
+   ],
+   "cwe": "CWE-1395",
+   "fix": "Upgrade {name} to a fixed version (see https://osv.dev/list?q={name}).",
+   "confidence": "high",
+   "kind": "dependency",
+   "langs": [],
+   "pattern": null,
+   "source": "detect/deps.py",
+   "line": 85
+  }
+ ]
+}
